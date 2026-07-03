@@ -1,0 +1,25 @@
+# IDE / editor configuration
+.vscode/
+.idea/
+
+# AI tool folders
+.devin/
+.ai/
+
+# Hidden development configuration files and dotfiles
+.*
+!.gitignore
+!.gitattributes
+
+# Binary build artifacts
+/git-ops-mcp
+/git-ops-mcp-server
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+bin/
+build/
+dist/
