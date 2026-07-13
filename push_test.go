@@ -11,6 +11,16 @@ import (
 
 func callPush(t *testing.T, repoPath string, args map[string]any) PushResult {
 	t.Helper()
+	raw := callPushRaw(t, repoPath, args)
+	var got PushResult
+	if err := json.Unmarshal([]byte(raw), &got); err != nil {
+		t.Fatalf("unmarshal: %v\nraw: %s", err, raw)
+	}
+	return got
+}
+
+func callPushRaw(t *testing.T, repoPath string, args map[string]any) string {
+	t.Helper()
 	if args == nil {
 		args = map[string]any{}
 	}
@@ -24,18 +34,14 @@ func callPush(t *testing.T, repoPath string, args map[string]any) PushResult {
 	if res.IsError {
 		t.Fatalf("handlePush error: %s", resultText(res))
 	}
-	var got PushResult
-	if err := json.Unmarshal([]byte(resultText(res)), &got); err != nil {
-		t.Fatalf("unmarshal: %v\nraw: %s", err, resultText(res))
-	}
-	return got
+	return resultText(res)
 }
 
 func TestPush_WithUpstream(t *testing.T) {
 	local, _ := createTempRepoWithRemote(t, "initial")
 	git(t, local, "commit", "-q", "--allow-empty", "-m", "ahead")
 
-	got := callPush(t, local, nil)
+	got := callPush(t, local, map[string]any{"include_target": true})
 
 	if !got.Pushed {
 		t.Errorf("Pushed = false, want true")
@@ -45,6 +51,16 @@ func TestPush_WithUpstream(t *testing.T) {
 	}
 	if !strings.Contains(got.Target, "origin/main") && !strings.Contains(got.Target, "main") {
 		t.Errorf("Target = %q, want origin/main", got.Target)
+	}
+}
+
+func TestPush_TargetOmittedByDefault(t *testing.T) {
+	local, _ := createTempRepoWithRemote(t, "initial")
+	git(t, local, "commit", "-q", "--allow-empty", "-m", "ahead")
+
+	raw := callPushRaw(t, local, nil)
+	if strings.Contains(raw, "target") {
+		t.Errorf("result %q contains target, want it omitted by default", raw)
 	}
 }
 

@@ -11,7 +11,7 @@ import (
 type PushResult struct {
 	Pushed bool   `json:"pushed"`
 	Branch string `json:"branch"`
-	Target string `json:"target"`
+	Target string `json:"target,omitempty"`
 }
 
 func handlePush(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -48,7 +48,17 @@ func handlePush(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResu
 		pushed = false
 	}
 
-	result := PushResult{Pushed: pushed, Branch: branch, Target: target}
+	includeTarget := false
+	if v, ok := req.GetArguments()["include_target"]; ok {
+		if b, ok := v.(bool); ok {
+			includeTarget = b
+		}
+	}
+
+	result := PushResult{Pushed: pushed, Branch: branch}
+	if includeTarget {
+		result.Target = target
+	}
 	data, err := json.Marshal(result)
 	if err != nil {
 		return mcp.NewToolResultError(err.Error()), nil

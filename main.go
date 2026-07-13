@@ -70,13 +70,16 @@ func main() {
 	), handleCommit)
 
 	s.AddTool(mcp.NewTool("push",
-		mcp.WithDescription("Push the current (or specified) branch to origin in one call. Replaces `git push`, with automatic `git push -u origin <branch>` retry when no upstream is set. Reports whether anything was pushed and the push target."),
+		mcp.WithDescription("Push the current (or specified) branch to origin in one call. Replaces `git push`, with automatic `git push -u origin <branch>` retry when no upstream is set. Reports whether anything was pushed and the branch. The push target is omitted by default; request it with `include_target` when needed."),
 		mcp.WithString("repo_path",
 			mcp.Required(),
 			mcp.Description("Absolute path to the git repository root (the project the agent is working on). Required."),
 		),
 		mcp.WithString("branch",
 			mcp.Description("Branch to push. Defaults to the current branch."),
+		),
+		mcp.WithBoolean("include_target",
+			mcp.Description("Include the push target output in the result. Defaults to false."),
 		),
 	), handlePush)
 
