@@ -8,8 +8,7 @@ import (
 )
 
 type CommitResult struct {
-	Hash    string `json:"hash"`
-	Message string `json:"message"`
+	Hash string `json:"hash"`
 }
 
 func handleCommit(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -44,7 +43,7 @@ func handleCommit(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolRe
 		resolvedHash = trim(revOut)
 	}
 
-	result := CommitResult{Hash: resolvedHash, Message: message}
+	result := CommitResult{Hash: resolvedHash}
 	data, err := json.Marshal(result)
 	if err != nil {
 		return mcp.NewToolResultError(err.Error()), nil

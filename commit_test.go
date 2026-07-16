@@ -41,9 +41,6 @@ func TestCommit_AllChanges(t *testing.T) {
 	if got.Hash == "" {
 		t.Errorf("Hash empty, want commit hash")
 	}
-	if got.Message != "feat: add a and b" {
-		t.Errorf("Message = %q, want feat: add a and b", got.Message)
-	}
 	logOut := git(t, repo, "log", "--oneline", "-1")
 	if !strings.Contains(logOut, "feat: add a and b") {
 		t.Errorf("git log = %q, want commit present", logOut)
