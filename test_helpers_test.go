@@ -14,6 +14,7 @@ func createTempRepo(t *testing.T, commits ...string) string {
 	git(t, dir, "config", "user.email", "test@example.com")
 	git(t, dir, "config", "user.name", "Test")
 	git(t, dir, "config", "commit.gpgsign", "false")
+	git(t, dir, "config", "status.showUntrackedFiles", "normal")
 	for _, msg := range commits {
 		writeFile(t, dir, msg+".txt", msg)
 		git(t, dir, "add", "-A")
