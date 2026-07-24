@@ -42,14 +42,24 @@ func handleChangeScan(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallTo
 		return mcp.NewToolResultError(err.Error()), nil
 	}
 
+	untracked, err := runGit(dir, "ls-files", "--others", "--exclude-standard")
+	if err != nil {
+		return mcp.NewToolResultError(err.Error()), nil
+	}
+
 	aheadRaw, aheadErr := runGit(dir, "log", "@{u}..HEAD", "--oneline")
 	hasUpstream := aheadErr == nil
+
+	unstaged := lines(unstagedStat)
+	for _, f := range lines(untracked) {
+		unstaged = append(unstaged, f+" (untracked)")
+	}
 
 	result := ChangeScanResult{
 		Branch:       trim(branch),
 		Status:       lines(status),
 		StagedStat:   lines(stagedStat),
-		UnstagedStat: lines(unstagedStat),
+		UnstagedStat: unstaged,
 		AheadCommits: lines(aheadRaw),
 		HasUpstream:  hasUpstream,
 	}

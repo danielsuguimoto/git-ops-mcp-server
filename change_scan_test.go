@@ -88,6 +88,24 @@ func TestChangeScan_UncommittedChanges(t *testing.T) {
 	}
 }
 
+func TestChangeScan_UntrackedFileInUnstagedStat(t *testing.T) {
+	repo := createTempRepo(t, "initial")
+	writeFile(t, repo, "untracked.txt", "fresh content")
+
+	got := callChangeScan(t, repo)
+
+	found := false
+	for _, s := range got.UnstagedStat {
+		if strings.Contains(s, "untracked.txt") {
+			found = true
+			break
+		}
+	}
+	if !found {
+		t.Errorf("UnstagedStat = %v, want entry for untracked file", got.UnstagedStat)
+	}
+}
+
 func TestChangeScan_StagedChanges(t *testing.T) {
 	repo := createTempRepo(t, "initial")
 	writeFile(t, repo, "staged.txt", "staged")
